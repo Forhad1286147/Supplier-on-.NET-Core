@@ -1,0 +1,184 @@
+﻿@model IEnumerable<Supplier>
+@{
+    ViewData["Title"] = "Index";
+}
+
+<h1 class="display-4">Supplier Information</h1>
+<form id="supplierForm" method="post" asp-action="Save" enctype="multipart/form-data">
+    <div class="d-flex justify-content-center mb-2">
+        <button type="submit" id="btnSave" class="btn btn-primary">Save</button>&nbsp;
+        <button type="submit" id="btnEdit" class="btn btn-success" style="display:none;">Update</button>&nbsp;
+        <button type="button" id="btnDelete" class="btn btn-danger">Delete</button>
+    </div>
+    <div class="container-fluid">
+        <div class="row">
+            <input type="hidden" id="supplierId" name="supplierId" />
+            <div class="col-6">
+                <div class="row mb-2">
+                    <label class="col-form-label col-form-label-sm col-3" for="name">Supplier Name</label>
+                    <div class="col-8">
+                        <input type="text" id="name" name="name" class="form-control form-control-sm" required />
+                    </div>
+                </div>
+                <div class="row mb-2">
+                    <label class="col-form-label col-form-label-sm col-3" for="address">Address</label>
+                    <div class="col-8">
+                        <input type="text" id="address" name="address" class="form-control form-control-sm" required />
+                    </div>
+                </div>
+                <div class="row mb-2">
+                    <label class="col-form-label col-form-label-sm col-3" for="businessStart">Business Start</label>
+                    <div class="col-8">
+                        <input type="date" id="businessStart" name="businessStart" class="form-control form-control-sm" required />
+                    </div>
+                </div>
+                <div class="row mb-2">
+                    <label class="col-form-label col-form-label-sm col-3" for="phone">Phone</label>
+                    <div class="col-8">
+                        <input type="text" id="phone" name="phone" class="form-control form-control-sm" required />
+                    </div>
+                </div>
+                <div class="row mb-2">
+                    <label class="col-form-label col-form-label-sm col-3" for="email">Email</label>
+                    <div class="col-8">
+                        <input type="text" id="email" name="email" class="form-control form-control-sm" required />
+                    </div>
+                </div>
+                <div class="row mb-2">
+                    <label class="col-form-label col-form-label-sm col-3" for="creditLimit">Credit Limit</label>
+                    <div class="col-8">
+                        <input type="text" id="creditLimit" name="creditLimit" class="form-control form-control-sm" required />
+                    </div>
+                </div>
+                <div class="row mb-2">
+                    <label class="col-form-label col-form-label-sm col-3" for="supplierType">Supplier Type</label>
+                    <div class="col-8">
+                        <select id="supplierType" name="supplierType" class="form-select form-select-sm">
+                            <option value="Manufacturer">Manufacturer</option>
+                            <option value="Distributor">Distributor</option>
+                            <option value="Wholesaler">Wholesaler</option>
+                            <option value="Retailer">Retailer</option>
+                            <option value="ServiceProvider">Service Provider</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="row mb-2">
+                    <label class="col-form-label col-form-label-sm col-3" for="logo">Logo</label>
+                    <div class="col-6">
+                        <input type="file" id="logo" name="logo" onchange="previewImage(event)" accept="image/*" class="form-control form-control-sm" />
+                    </div>
+                    <div class="col-3">
+                        <img id="logoPreview" class="img-thumbnail d-none" style="width:40px;height:40px;object-fit:cover;" />
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @*Supply Address Table*@
+
+    <h3 class="display-4">Supplier Address Info</h3>
+    <div class="d-flex justify-content-center">
+        <div class="col-10">
+            <table class="table table-bordered text-center">
+                <thead>
+                    <tr>
+                        <th>Supply Address</th>
+                        <th>Contact Person</th>
+                        <th>Phone</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="supplyAddressContainer">
+                    <tr class="supplyAddressRow" id="supplyAddressRow_0">
+                        <td><input type="text" name="SupplyAddresses[0].Address" class="form-control form-control-sm" /></td>
+                        <td><input type="text" name="SupplyAddresses[0].ContactPerson" class="form-control form-control-sm" /></td>
+                        <td><input type="text" name="SupplyAddresses[0].Phone" class="form-control form-control-sm" /></td>
+                        <td>
+                            <button type="button" class="btn btn-danger btn-sm removeSupplyAddressBtn">Delete</button>
+                            <button type="button" id="addSupplyAddressBtn" class="btn btn-success btn-sm">Add</button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</form>
+
+@*Show supplier List*@
+<br />
+<hr />
+<h2 class="display-4">Supplier List</h2>
+<div class="d-flex justify-content-center">
+    <table id="supplierTable" class="table table-bordered table-sm">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Address</th>
+                <th>Supp. Type</th>
+                <th>Bus. Start</th>
+                <th>Credit Limit</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var supp in Model)
+            {
+                <tr onclick="editSupplier(@supp.SupplierId)">
+                    <td>@supp.Name</td>
+                    <td>@supp.Address</td>
+                    <td>@supp.SupplierType</td>
+                    <td>@supp.BusinessStart.ToShortDateString()</td>
+                    <td>@supp.CreditLimit.ToString("0.00")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@section Scripts {
+    <script>
+
+        //Add supplyAddress to list
+        let addressCount = 1;
+        document.getElementById('addSupplyAddressBtn').addEventListener('click', function () {
+            const newRow = document.createElement('tr');
+            newRow.classList.add('supplyAddressRow');
+            newRow.id = `supplyAddressRow_${addressCount}`;
+
+            newRow.innerHTML = `
+                <td><input type="text" name="SupplyAddresses[${addressCount}].Address" class="form-control form-control-sm" /></td>
+                <td><input type="text" name="SupplyAddresses[${addressCount}].ContactPerson" class="form-control form-control-sm" /></td>
+                <td><input type="text" name="SupplyAddresses[${addressCount}].Phone" class="form-control form-control-sm" /></td>
+                <td>
+                    <button type="button" class="btn btn-danger btn-sm removeSupplyAddressBtn">Delete</button>
+                </td>
+            `;
+            document.getElementById('supplyAddressContainer').appendChild(newRow);
+            addressCount++;
+        });
+
+        //remove supply address
+        // document.getElementById('supplyAddressContainer').addEventListener('click', function (e) {
+        //     if (e.target.classList.contains('removeSupplyAddressBtn')) {
+        //         e.target.closest('tr').remove();
+        //     }
+        // });
+
+
+        function previewImage(event) {
+            const input = event.target;
+            const preview = document.getElementById('logoPreview');
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    preview.src = e.target.result;
+                    preview.classList.remove('d-none');
+                }
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+
+
+    </script>
+}
